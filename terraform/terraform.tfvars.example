@@ -1,0 +1,14 @@
+aws_region         = "us-east-1"
+name_prefix        = "litellm"
+litellm_version    = "main-v1.81.14-stable"
+litellm_master_key = "sk-your-secret-key-here"
+
+# ECS sizing
+ecs_cpu       = 512   # 0.5 vCPU
+ecs_memory    = 1024  # 1 GB
+desired_count = 1
+
+# Optional: enable DB/Cache/Guardrail
+enable_rds       = false
+enable_redis     = false
+enable_guardrail = true
