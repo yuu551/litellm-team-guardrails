@@ -1,19 +1,17 @@
-# LiteLLM Team Guardrails on AWS (Terraform)
+# LiteLLM Proxy on AWS (Terraform)
 
-Terraform で構築する LiteLLM Proxy + Amazon Bedrock Guardrails 環境のサンプルです。
-LiteLLM の OSS 版に Custom Guardrail プラグインを組み込み、チーム単位での Bedrock Guardrails 適用（ベース + チーム固有の重ねがけ）を実現します。
+Terraform で構築するシンプルな LiteLLM Proxy 環境です。
+ECS Fargate + ALB + RDS（optional）の最小構成で、Amazon Bedrock の Claude モデルを OpenAI 互換 API として公開します。
 
 ## Architecture
 
 ```
-Client (OpenAI compatible)
-    │  Virtual Key (team_id に紐づく)
+Client (Strands Agents etc.)
+    │  OpenAI compatible API (Virtual Key)
     ▼
 ALB → ECS Fargate (LiteLLM Proxy)
            │
            ├── Custom Guardrail Plugin → Bedrock Guardrails (per-team)
-           │     ├── Layer 1: Base guardrail (全リクエスト)
-           │     └── Layer 2: Team guardrail (metadata で指定)
            ├── Amazon Bedrock (Claude Sonnet / Haiku)
            └── RDS PostgreSQL (optional: Team / Key management)
 ```
@@ -78,8 +76,18 @@ metadata: {"guardrail_id": "abc123def", "guardrail_version": "1"}
 
 詳細は [`custom_guardrail/README.md`](custom_guardrail/README.md) を参照してください。
 
+## Strands Agents Sample
+
+`strands-sample/` に LiteLLM Proxy 経由で Bedrock Claude を呼び出す Strands Agents のサンプルコードがあります。
+
+```shell
+cd strands-sample
+uv sync
+uv run python main.py claude-haiku
+```
+
 ## Reference
 
+- [AWS Solutions: Multi-Provider Generative AI Gateway](https://aws.amazon.com/jp/solutions/guidance/multi-provider-generative-ai-gateway-on-aws/)
 - [LiteLLM Proxy Docs](https://docs.litellm.ai/docs/simple_proxy)
-- [LiteLLM Custom Guardrail](https://docs.litellm.ai/docs/proxy/guardrails/custom_guardrail)
-- [Amazon Bedrock Guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html)
+- [Strands Agents - LiteLLM Provider](https://strandsagents.com/latest/documentation/docs/user-guide/concepts/model-providers/litellm/)

@@ -56,12 +56,12 @@ variable "enable_guardrail" {
 variable "guardrails" {
   description = "Map of Bedrock Guardrail configurations"
   type = map(object({
-    content_filter_strength = optional(string, "MEDIUM")
+    content_filter_strength = optional(string, "LOW")
     description             = optional(string, "")
   }))
   default = {
     standard = {
-      content_filter_strength = "MEDIUM"
+      content_filter_strength = "LOW"
       description             = "Standard guardrail for general use"
     }
     strict = {

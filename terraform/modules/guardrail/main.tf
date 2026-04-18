@@ -1,6 +1,9 @@
 # =============================================================================
 # Bedrock Guardrails (multiple, created via for_each)
 # =============================================================================
+data "aws_caller_identity" "current" {}
+data "aws_region" "current" {}
+
 resource "aws_bedrock_guardrail" "this" {
   for_each = var.guardrails
 
@@ -8,6 +11,10 @@ resource "aws_bedrock_guardrail" "this" {
   description               = each.value.description != "" ? each.value.description : "Guardrail: ${each.key}"
   blocked_input_messaging   = "リクエストがガードレールによりブロックされました。"
   blocked_outputs_messaging = "レスポンスがガードレールによりブロックされました。"
+
+  cross_region_config {
+    guardrail_profile_identifier = "arn:aws:bedrock:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:guardrail-profile/us.guardrail.v1:0"
+  }
 
   content_policy_config {
     filters_config {
@@ -39,6 +46,10 @@ resource "aws_bedrock_guardrail" "this" {
       type            = "PROMPT_ATTACK"
       input_strength  = each.value.content_filter_strength
       output_strength = "NONE"
+    }
+
+    tier_config {
+      tier_name = "STANDARD"
     }
   }
 
